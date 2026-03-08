@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --radar-bg: #050505;
+  --radar-panel: #0b0f0f;
+  --radar-border: rgba(0, 255, 156, 0.2);
+  --radar-text: #d7ffe9;
+  --radar-accent: #00ff9c;
+  --radar-muted: #7aa694;
+  --radar-warning: #ff3b3b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Radar map placeholder: subtle grid */
+.radar-map-placeholder {
+  position: relative;
+  box-shadow: 0 0 20px rgba(0, 255, 156, 0.05);
+}
+
+.radar-map-placeholder__grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--radar-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--radar-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* New-event entry: radar detection moment — brief highlight then fade to normal */
+@keyframes newEntryHighlight {
+  0% {
+    box-shadow: 0 0 0 2px rgba(0, 255, 156, 0.6), 0 0 16px rgba(0, 255, 170, 0.35);
+    background-color: rgba(0, 255, 156, 0.08);
+  }
+  40% {
+    box-shadow: 0 0 0 2px rgba(0, 255, 156, 0.45), 0 0 10px rgba(0, 255, 170, 0.2);
+    background-color: rgba(0, 255, 156, 0.05);
+  }
+  100% {
+    box-shadow: none;
+    background-color: transparent;
+  }
+}
+
+.feed-item-new {
+  animation: newEntryHighlight 2.5s ease-out forwards;
+}
+
+/* Continent selection: real boundary outline — light mint stroke, pulse, glow */
+@keyframes continentOutlinePulse {
+  0%,
+  100% {
+    stroke-opacity: 1;
+    stroke-width: 2;
+    filter: drop-shadow(0 0 6px rgba(175, 255, 223, 0.9));
+  }
+  50% {
+    stroke-opacity: 0.2;
+    stroke-width: 0.8;
+    filter: drop-shadow(0 0 1px rgba(175, 255, 223, 0.1));
+  }
+}
+
+.continent-outline-selected {
+  stroke: #afffdf;
+  stroke-width: 2;
+  fill: none;
+  filter: drop-shadow(0 0 6px rgba(175, 255, 223, 0.9));
+  animation: continentOutlinePulse 2.5s ease-in-out infinite;
+}
+
+/* Selected event dot: white + glow + pulse */
+@keyframes dotPulse {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.5));
+  }
+  50% {
+    opacity: 0.7;
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+  }
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.5));
+  }
+}
+
+.dot.selected {
+  fill: #ffffff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 1)) drop-shadow(0 0 16px rgba(255, 255, 255, 0.5));
+  animation: dotPulse 1.8s ease-in-out infinite;
+}
+
+/* Ripple ring from selected dot (scale from 6 to 18 equivalent) */
+@keyframes rippleOut {
+  0% {
+    transform: scale(0.33);
+    stroke-opacity: 0.8;
+  }
+  100% {
+    transform: scale(1);
+    stroke-opacity: 0;
+  }
+}
+
+.dot.ripple {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.5);
+  stroke-width: 1;
+  transform-origin: center;
+  animation: rippleOut 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Right panel: LIVE FEED vs Event detail slide */
+.slide-feed {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1;
+  background: #050a0e;
+}
+
+.slide-detail {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  transform: translateY(-100%);
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 2;
+  background: #050a0e;
+}
+
+.right-panel.detail-open .slide-feed {
+  transform: translateY(100%);
+}
+
+.right-panel.detail-open .slide-detail {
+  transform: translateY(0);
+}
+
+.panel-hdr {
+  flex: none;
+}
+
+.back-btn {
+  white-space: nowrap;
+}
